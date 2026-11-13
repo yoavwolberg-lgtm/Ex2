@@ -4,18 +4,16 @@ import danogl.GameManager;
 import danogl.GameObject;
 import danogl.collisions.Layer;
 import danogl.components.CoordinateSpace;
-import danogl.gui.ImageReader;
-import danogl.gui.SoundReader;
-import danogl.gui.UserInputListener;
-import danogl.gui.WindowController;
+import danogl.gui.*;
 import danogl.gui.rendering.Renderable;
 import danogl.util.Vector2;
 import gameobjects.Ball;
+import gameobjects.Paddle;
 
 import java.awt.*;
 
 public class BrickerGameManager extends GameManager {
-    
+
     public BrickerGameManager(String windowTitle, Vector2 windowDimensions) {
         super(windowTitle, windowDimensions);
     }
@@ -24,7 +22,6 @@ public class BrickerGameManager extends GameManager {
     public void initializeGame(ImageReader imageReader, SoundReader soundReader,
                                UserInputListener inputListener,
                                WindowController windowController) {
-        // keep on top
         super.initializeGame(imageReader, soundReader, inputListener, windowController);
 
         Vector2 windowSize = windowController.getWindowDimensions();
@@ -38,8 +35,11 @@ public class BrickerGameManager extends GameManager {
         setWalls(windowSize);
 
         // creating ball
-        Renderable ballImage = imageReader.readImage("assets/ball.png", true);
-        GameObject ball = new Ball(Vector2.ZERO, new Vector2(20, 20), ballImage);
+        Renderable ballImage =
+                imageReader.readImage("assets/ball.png", true);
+        Sound collisionSound = soundReader.readSound("assets/blop.wav");
+        GameObject ball =
+                new Ball(Vector2.ZERO, new Vector2(20, 20), ballImage, collisionSound);
         this.gameObjects().addGameObject(ball);
         ball.setVelocity(Vector2.DOWN.mult(400));
         ball.setCenter(windowSize.mult(0.5f));
@@ -50,7 +50,11 @@ public class BrickerGameManager extends GameManager {
                 imageReader.readImage("assets/paddle.png", true);
         for (float y : paddlesY) {
             GameObject paddle =
-                    new GameObject(Vector2.ZERO, new Vector2(100, 15), paddleImage);
+                    new Paddle(Vector2.ZERO,
+                            new Vector2(100, 15),
+                            paddleImage,
+                            inputListener,
+                            windowSize);
             this.gameObjects().addGameObject(paddle);
             paddle.setCenter(new Vector2(windowSize.x() / 2, y));
         }
