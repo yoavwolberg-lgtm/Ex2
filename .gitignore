@@ -1,0 +1,6 @@
+   out/
+   target/
+   build/
+   .idea/workspace.xml
+   .idea/shelf/
+   .idea/tasks.xml
