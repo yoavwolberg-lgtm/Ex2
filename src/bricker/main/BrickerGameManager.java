@@ -10,9 +10,12 @@ import danogl.util.Vector2;
 import gameobjects.Ball;
 import gameobjects.Paddle;
 
-import java.awt.*;
-
 public class BrickerGameManager extends GameManager {
+    private static final float WALL_THICKNESS = 10;
+    private static final float BALL_SPEED = 400;
+    private static final float BALL_DIAMETER = 20;
+    private static final float PADDLE_HEIGHT = 15;
+    private static final float PADDLE_WIDTH = 100;
 
     public BrickerGameManager(String windowTitle, Vector2 windowDimensions) {
         super(windowTitle, windowDimensions);
@@ -27,61 +30,70 @@ public class BrickerGameManager extends GameManager {
         Vector2 windowSize = windowController.getWindowDimensions();
 
         // set background
-        Renderable backgroundImage =
-                imageReader.readImage("assets/DARK_BG2_small.jpeg", false);
-        setBackground(backgroundImage, windowSize);
+        setBackground(imageReader, windowSize);
 
         // set walls
         setWalls(windowSize);
 
         // creating ball
+        createBall(imageReader, soundReader, windowSize);
+
+        //creating paddle
+        createPaddle(imageReader, inputListener, windowSize);
+    }
+
+    private void createBall(ImageReader imageReader,
+                            SoundReader soundReader,
+                            Vector2 windowSize) {
         Renderable ballImage =
                 imageReader.readImage("assets/ball.png", true);
         Sound collisionSound = soundReader.readSound("assets/blop.wav");
-        GameObject ball =
-                new Ball(Vector2.ZERO, new Vector2(20, 20), ballImage, collisionSound);
+        GameObject ball = new Ball(Vector2.ZERO,
+                new Vector2(BALL_DIAMETER, BALL_DIAMETER),
+                ballImage, collisionSound);
         this.gameObjects().addGameObject(ball);
-        ball.setVelocity(Vector2.DOWN.mult(400));
+        ball.setVelocity(Vector2.DOWN.mult(BALL_SPEED));
         ball.setCenter(windowSize.mult(0.5f));
-
-        //creating paddles
-        float[] paddlesY = {windowSize.y() - 30, 30};
-        Renderable paddleImage =
-                imageReader.readImage("assets/paddle.png", true);
-        for (float y : paddlesY) {
-            GameObject paddle =
-                    new Paddle(Vector2.ZERO,
-                            new Vector2(100, 15),
-                            paddleImage,
-                            inputListener,
-                            windowSize);
-            this.gameObjects().addGameObject(paddle);
-            paddle.setCenter(new Vector2(windowSize.x() / 2, y));
-        }
     }
 
-    private void setBackground(Renderable backgroundImage, Vector2 windowSize) {
+    private void createPaddle(ImageReader imageReader,
+                              UserInputListener inputListener,
+                              Vector2 windowSize) {
+        Renderable paddleImage =
+                imageReader.readImage("assets/paddle.png", true);
+        GameObject paddle =
+                new Paddle(Vector2.ZERO,
+                        new Vector2(PADDLE_WIDTH, PADDLE_HEIGHT),
+                        paddleImage,
+                        inputListener,
+                        windowSize);
+        this.gameObjects().addGameObject(paddle);
+        paddle.setCenter(new Vector2(windowSize.x() / 2, windowSize.y() - 30));
+
+    }
+
+    private void setBackground(ImageReader imageReader, Vector2 windowSize) {
+        Renderable backgroundImage =
+                imageReader.readImage("assets/DARK_BG2_small.jpeg", false);
         GameObject background = new GameObject(Vector2.ZERO, windowSize, backgroundImage);
         this.gameObjects().addGameObject(background, Layer.BACKGROUND);
         background.setCoordinateSpace(CoordinateSpace.CAMERA_COORDINATES);//irrelevant for this game
     }
 
     private void setWalls(Vector2 windowSize) {
-        final float thickness = 10;
-
         GameObject leftWall =
-                new GameObject(new Vector2(-thickness, 0),
-                        new Vector2(thickness, windowSize.y()), null);
+                new GameObject(new Vector2(-WALL_THICKNESS, 0),
+                        new Vector2(WALL_THICKNESS, windowSize.y()), null);
         this.gameObjects().addGameObject(leftWall, Layer.STATIC_OBJECTS);
 
         GameObject rightWall =
                 new GameObject(new Vector2(windowSize.x(), 0),
-                        new Vector2(thickness, windowSize.y()), null);
+                        new Vector2(WALL_THICKNESS, windowSize.y()), null);
         this.gameObjects().addGameObject(rightWall, Layer.STATIC_OBJECTS);
 
         GameObject topWall =
-                new GameObject(new Vector2(0, -thickness),
-                        new Vector2(windowSize.x(), thickness), null);
+                new GameObject(new Vector2(0, -WALL_THICKNESS),
+                        new Vector2(windowSize.x(), WALL_THICKNESS), null);
         this.gameObjects().addGameObject(topWall, Layer.STATIC_OBJECTS);
     }
 
