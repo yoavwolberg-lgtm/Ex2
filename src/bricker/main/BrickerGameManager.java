@@ -10,6 +10,8 @@ import danogl.util.Vector2;
 import gameobjects.Ball;
 import gameobjects.Paddle;
 
+import java.util.Random;
+
 public class BrickerGameManager extends GameManager {
     private static final float WALL_THICKNESS = 10;
     private static final float BALL_SPEED = 400;
@@ -52,8 +54,22 @@ public class BrickerGameManager extends GameManager {
                 new Vector2(BALL_DIAMETER, BALL_DIAMETER),
                 ballImage, collisionSound);
         this.gameObjects().addGameObject(ball);
-        ball.setVelocity(Vector2.DOWN.mult(BALL_SPEED));
         ball.setCenter(windowSize.mult(0.5f));
+        ball.setVelocity(generateBallVelocity());
+    }
+
+    //returns random diagonal direction at BALL_SPEED
+    private Vector2 generateBallVelocity() {
+        float dirX = 1;
+        float dirY = 1;
+        Random rand = new Random();
+        if (rand.nextBoolean()) {
+            dirX *= -1;
+        }
+        if (rand.nextBoolean()) {
+            dirY *= -1;
+        }
+        return new Vector2(dirX, dirY).normalized().mult(BALL_SPEED);
     }
 
     private void createPaddle(ImageReader imageReader,
@@ -69,7 +85,6 @@ public class BrickerGameManager extends GameManager {
                         windowSize);
         this.gameObjects().addGameObject(paddle);
         paddle.setCenter(new Vector2(windowSize.x() / 2, windowSize.y() - 30));
-
     }
 
     private void setBackground(ImageReader imageReader, Vector2 windowSize) {
