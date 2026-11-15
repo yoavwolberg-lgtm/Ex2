@@ -24,6 +24,11 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
     private static final float BALL_DIAMETER = 20;
     private static final float PADDLE_HEIGHT = 15;
     private static final float PADDLE_WIDTH = 100;
+    private static final float BRICK_HEIGHT = 15;
+    private static final float BRICK_ROW_DISTANCING = 8;
+    private static final float BRICK_COL_DISTANCING = 8;
+    private final int bricksPerRow;
+    private final int bricksRowNum;
 
     /**
      * Constructs a new Bricker game manager with the given window settings.
@@ -31,8 +36,11 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
      * @param windowTitle      the title displayed on the game window
      * @param windowDimensions the width and height of the game window, in pixels
      */
-    public BrickerGameManager(String windowTitle, Vector2 windowDimensions) {
+    public BrickerGameManager(String windowTitle, Vector2 windowDimensions,
+                              int bricksPerRow, int bricksRowNum) {
         super(windowTitle, windowDimensions);
+        this.bricksPerRow = bricksPerRow;
+        this.bricksRowNum = bricksRowNum;
     }
 
     /**
@@ -64,15 +72,8 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
         //creating paddle
         createPaddle(imageReader, inputListener, windowSize);
 
-        //temporary
-        Renderable brickImage =
-                imageReader.readImage("assets/brick.png", false);
-        GameObject brick =
-                new Brick(new Vector2(0, 40),
-                        new Vector2(windowSize.x(), 15),
-                        brickImage, 0, 0,
-                        new BasicCollisionStrategy(this));
-        this.gameObjects().addGameObject(brick);
+        //creating bricks
+        createBricks(imageReader, windowSize);
     }
 
     /**
@@ -82,7 +83,7 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
      */
     @Override
     public void annihilate(Brick brick) {
-        gameObjects().removeGameObject(brick);
+        gameObjects().removeGameObject(brick, Layer.STATIC_OBJECTS);
     }
 
     private void createBall(ImageReader imageReader,
@@ -128,6 +129,27 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
         paddle.setCenter(new Vector2(windowSize.x() / 2, windowSize.y() - 30));
     }
 
+    private void createBricks(ImageReader imageReader, Vector2 windowSize) {
+        //brick+space from next brick
+        float horizontalSpacePerBrick =
+                (windowSize.x() + BRICK_COL_DISTANCING) / bricksPerRow;
+
+        float brickWidth = horizontalSpacePerBrick - BRICK_COL_DISTANCING;
+
+        Renderable brickImage =
+                imageReader.readImage("assets/brick.png", false);
+        for (int row = 0; row < bricksRowNum; row++) {
+            for (int col = 0; col < bricksPerRow; col++) {
+                GameObject brick =
+                        new Brick(new Vector2(brickWidth, BRICK_HEIGHT),
+                                brickImage, row, col,
+                                BRICK_ROW_DISTANCING, BRICK_COL_DISTANCING,
+                                new BasicCollisionStrategy(this));
+                this.gameObjects().addGameObject(brick, Layer.STATIC_OBJECTS);
+            }
+        }
+    }
+
     private void setBackground(ImageReader imageReader, Vector2 windowSize) {
         Renderable backgroundImage =
                 imageReader.readImage("assets/DARK_BG2_small.jpeg", false);
@@ -154,6 +176,13 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
     }
 
     public static void main(String[] args) {
-        new BrickerGameManager("title", new Vector2(700, 500)).run();
+        int bricksPerRow = 8;
+        int bricksRowNum = 7;
+        if (args.length == 2) {
+            bricksPerRow = Integer.parseInt(args[0]);
+            bricksRowNum = Integer.parseInt(args[1]);
+        }
+        new BrickerGameManager("title", new Vector2(700, 500),
+                bricksPerRow, bricksRowNum).run();
     }
 }
