@@ -1,4 +1,4 @@
-package gameobjects;
+package bricker.gameobjects;
 
 import danogl.GameObject;
 import danogl.gui.UserInputListener;
@@ -7,20 +7,38 @@ import danogl.util.Vector2;
 
 import java.awt.event.KeyEvent;
 
+/**
+ * a game object extension for a paddle object.
+ */
 public class Paddle extends GameObject {
     private static final float SPEED = 300;
     private final UserInputListener inputListener;
     private final Vector2 windowSize;
 
-    public Paddle(Vector2 zero, Vector2 vector2, Renderable paddleImage,
+    /**
+     * constructs a player's paddle.
+     *
+     * @param topLeftCorner top left corner location
+     * @param dimensions    dimensions of the paddle
+     * @param paddleImage   the sprite for the paddle
+     * @param inputListener allows to check input
+     * @param windowSize    the dimensions of the game window
+     */
+    public Paddle(Vector2 topLeftCorner, Vector2 dimensions,
+                  Renderable paddleImage,
                   UserInputListener inputListener,
                   Vector2 windowSize) {
-        super(zero, vector2, paddleImage);
+        super(topLeftCorner, dimensions, paddleImage);
 
         this.inputListener = inputListener;
         this.windowSize = windowSize;
     }
 
+    /**
+     * called every frame, allows moving the paddle.
+     *
+     * @param deltaTime time since last frame
+     */
     @Override
     public void update(float deltaTime) {
         super.update(deltaTime);

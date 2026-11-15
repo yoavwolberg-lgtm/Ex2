@@ -7,22 +7,40 @@ import danogl.components.CoordinateSpace;
 import danogl.gui.*;
 import danogl.gui.rendering.Renderable;
 import danogl.util.Vector2;
-import gameobjects.Ball;
-import gameobjects.Paddle;
+import bricker.gameobjects.Ball;
+import bricker.gameobjects.Paddle;
 
 import java.util.Random;
 
+/**
+ * a bricker specific extension of {@code GameManager}
+ */
 public class BrickerGameManager extends GameManager {
     private static final float WALL_THICKNESS = 10;
-    private static final float BALL_SPEED = 400;
+    private static final float BALL_SPEED = 200;
     private static final float BALL_DIAMETER = 20;
     private static final float PADDLE_HEIGHT = 15;
     private static final float PADDLE_WIDTH = 100;
 
+    /**
+     * Constructs a new Bricker game manager with the given window settings.
+     *
+     * @param windowTitle      the title displayed on the game window
+     * @param windowDimensions the width and height of the game window, in pixels
+     */
     public BrickerGameManager(String windowTitle, Vector2 windowDimensions) {
         super(windowTitle, windowDimensions);
     }
 
+    /**
+     * Initializes a new game: sets the background, creates the walls,
+     * and places the ball and the paddle in the window.
+     *
+     * @param imageReader      used to load the images of the background, ball and paddle
+     * @param soundReader      used to load the ball's collision sound
+     * @param inputListener    provides keyboard input for moving the paddle
+     * @param windowController controls the game window and provides its dimensions
+     */
     @Override
     public void initializeGame(ImageReader imageReader, SoundReader soundReader,
                                UserInputListener inputListener,
