@@ -1,5 +1,8 @@
 package bricker.main;
 
+import bricker.brick_strategies.BasicCollisionStrategy;
+import bricker.brick_strategies.BrickAnnihilator;
+import bricker.gameobjects.Brick;
 import danogl.GameManager;
 import danogl.GameObject;
 import danogl.collisions.Layer;
@@ -15,7 +18,7 @@ import java.util.Random;
 /**
  * a bricker specific extension of {@code GameManager}
  */
-public class BrickerGameManager extends GameManager {
+public class BrickerGameManager extends GameManager implements BrickAnnihilator {
     private static final float WALL_THICKNESS = 10;
     private static final float BALL_SPEED = 200;
     private static final float BALL_DIAMETER = 20;
@@ -60,6 +63,26 @@ public class BrickerGameManager extends GameManager {
 
         //creating paddle
         createPaddle(imageReader, inputListener, windowSize);
+
+        //temporary
+        Renderable brickImage =
+                imageReader.readImage("assets/brick.png", false);
+        GameObject brick =
+                new Brick(new Vector2(0, 40),
+                        new Vector2(windowSize.x(), 15),
+                        brickImage, 0, 0,
+                        new BasicCollisionStrategy(this));
+        this.gameObjects().addGameObject(brick);
+    }
+
+    /**
+     * removes the brick and updates the brick number.
+     *
+     * @param brick the brick to remove
+     */
+    @Override
+    public void annihilate(Brick brick) {
+        gameObjects().removeGameObject(brick);
     }
 
     private void createBall(ImageReader imageReader,
