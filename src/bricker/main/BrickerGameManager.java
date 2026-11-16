@@ -26,6 +26,7 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
     private static final float PADDLE_HEIGHT = 15;
     private static final float PADDLE_WIDTH = 100;
     private static final float BRICK_HEIGHT = 15;
+    private static final float BRICK_MIN_WIDTH = 0.1f;
     private static final float BRICK_ROW_DISTANCING = 8;
     private static final float BRICK_COL_DISTANCING = 8;
     private final int bricksPerRow;
@@ -137,7 +138,8 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
         float horizontalSpacePerBrick =
                 (windowSize.x() + BRICK_COL_DISTANCING) / bricksPerRow;
 
-        float brickWidth = horizontalSpacePerBrick - BRICK_COL_DISTANCING;
+        float brickWidth =
+                Math.max(horizontalSpacePerBrick - BRICK_COL_DISTANCING, BRICK_MIN_WIDTH);
 
         Renderable brickImage =
                 imageReader.readImage("assets/brick.png", false);
