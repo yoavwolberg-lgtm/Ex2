@@ -9,22 +9,25 @@
     <orderEntry type="inheritedJdk" />
     <orderEntry type="module-library">
       <library>
-        <CLASSES />
-        <JAVADOC />
-        <SOURCES>
-          <root url="file://$MODULE_DIR$/../java libraries/DanoGameLab/src" />
-        </SOURCES>
-      </library>
-    </orderEntry>
-    <orderEntry type="module-library">
-      <library>
         <CLASSES>
-          <root url="jar://$MODULE_DIR$/../java libraries/DanoGameLab/DanoGameLab.jar!/" />
+          <root url="jar://$MODULE_DIR$/DanoGameLab 1.1.0 17 20.19.13/DanoGameLab.jar!/" />
         </CLASSES>
         <JAVADOC />
         <SOURCES />
       </library>
     </orderEntry>
     <orderEntry type="sourceFolder" forTests="false" />
+    <orderEntry type="module-library">
+      <library>
+        <CLASSES />
+        <JAVADOC>
+          <root url="file://$MODULE_DIR$/DanoGameLab 1.1.0 17/javadoc" />
+        </JAVADOC>
+        <SOURCES>
+          <root url="file://$MODULE_DIR$/DanoGameLab 1.1.0 17/CodeExamples" />
+          <root url="file://$MODULE_DIR$/DanoGameLab 1.1.0 17/src" />
+        </SOURCES>
+      </library>
+    </orderEntry>
   </component>
 </module>
