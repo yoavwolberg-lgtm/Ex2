@@ -20,6 +20,7 @@ import java.util.Random;
  */
 public class BrickerGameManager extends GameManager implements BrickAnnihilator {
     private static final float WALL_THICKNESS = 10;
+    private static final float PADDLE_DIST_FROM_BOTTOM = 30;
     private static final float BALL_SPEED = 200;
     private static final float BALL_DIAMETER = 20;
     private static final float PADDLE_HEIGHT = 15;
@@ -126,7 +127,9 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
                         inputListener,
                         windowSize);
         this.gameObjects().addGameObject(paddle);
-        paddle.setCenter(new Vector2(windowSize.x() / 2, windowSize.y() - 30));
+        Vector2 loc =
+                new Vector2(windowSize.x() / 2, windowSize.y() - PADDLE_DIST_FROM_BOTTOM);
+        paddle.setCenter(loc);
     }
 
     private void createBricks(ImageReader imageReader, Vector2 windowSize) {
