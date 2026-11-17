@@ -10,6 +10,7 @@ import danogl.components.CoordinateSpace;
 import danogl.gui.*;
 import danogl.gui.rendering.Renderable;
 import danogl.util.Vector2;
+import danogl.util.Counter;
 
 import java.util.Random;
 
@@ -38,10 +39,11 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
     private final int initialLives;
     private int numLives;
     private Ball ball;
-    private static Vector2 windowSize;
+    private Vector2 windowSize;
     private WindowController windowController;
     private NumericLifeCounter numericCounter;
     private GraphicLifeCounter graphicCounter;
+    private danogl.util.Counter bricksRemaining;
 
     /**
      * Constructs a new Bricker game manager with the given window settings.
@@ -55,6 +57,8 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
         this.bricksPerRow = bricksPerRow;
         this.bricksRowNum = bricksRowNum;
         this.initialLives = initialLives;
+        this.windowSize = windowDimensions;
+
     }
 
     /**
@@ -71,11 +75,11 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
                                UserInputListener inputListener,
                                WindowController windowController) {
         super.initializeGame(imageReader, soundReader, inputListener, windowController);
+        //set bricksRemaining in order to know how many bricks are there at any given time to check for win
+        this.bricksRemaining = new Counter(bricksPerRow * bricksRowNum);
 
+        //set window controller
         this.windowController = windowController;
-
-        // set windowSize
-        windowSize = windowController.getWindowDimensions();
 
         this.numLives = this.initialLives;
 
@@ -115,13 +119,26 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
     @Override
     public void update(float deltaTime) {
         super.update(deltaTime);
-        checkForGameEnd();
+        checkForGameLost();
+        checkForGameWon();
         numericCounter.updateLives(numLives);
         graphicCounter.updateLives(numLives);
     }
+    // checks if the game has been won meaning all bricks annihilated;
+    private void checkForGameWon() {
+        if (bricksRemaining.value() == 0) {
+            String prompt =  "You win! Play again?";
+            if (windowController.openYesNoDialog(prompt)) {
+                windowController.resetGame();
+            }
+            else {
+                windowController.closeWindow();
+            }
+        }
+    }
 
-     // when losing the ball, decreases numLives and checks if game should end.
-    private void checkForGameEnd() {
+    // when losing the ball, decreases numLives and checks if game should end.
+    private void checkForGameLost() {
         double ballHeight = ball.getCenter().y();
         if (ballHeight > windowSize.y()){
             numLives --;
@@ -153,6 +170,7 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
     @Override
     public void annihilate(Brick brick) {
         gameObjects().removeGameObject(brick, Layer.STATIC_OBJECTS);
+        bricksRemaining.decrement();
     }
 
     private void createBall(ImageReader imageReader,
@@ -270,8 +288,8 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
     }
 
     public static void main(String[] args) {
-        int bricksPerRow = 8;
-        int bricksRowNum = 7;
+        int bricksPerRow = 1;
+        int bricksRowNum = 1;
         int initialLives = 3;
         if (args.length == 3) {
             bricksPerRow = Integer.parseInt(args[0]);
