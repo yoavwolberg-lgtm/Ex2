@@ -39,7 +39,7 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
     private final int initialLives;
     private int numLives;
     private Ball ball;
-    private Vector2 windowSize;
+    private final Vector2 windowSize;
     private WindowController windowController;
     private NumericLifeCounter numericCounter;
     private GraphicLifeCounter graphicCounter;
