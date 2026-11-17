@@ -288,8 +288,8 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
     }
 
     public static void main(String[] args) {
-        int bricksPerRow = 1;
-        int bricksRowNum = 1;
+        int bricksPerRow = 3;
+        int bricksRowNum = 4;
         int initialLives = 3;
         if (args.length == 3) {
             bricksPerRow = Integer.parseInt(args[0]);
