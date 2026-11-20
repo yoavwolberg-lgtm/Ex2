@@ -1,7 +1,7 @@
 package bricker.main;
 
 import bricker.brick_strategies.BasicCollisionStrategy;
-import bricker.brick_strategies.BrickAnnihilator;
+import bricker.brick_strategies.CollisionStrategy;
 import bricker.gameobjects.*;
 import danogl.GameManager;
 import danogl.GameObject;
@@ -11,13 +11,14 @@ import danogl.gui.*;
 import danogl.gui.rendering.Renderable;
 import danogl.util.Vector2;
 import danogl.util.Counter;
+import java.awt.event.KeyEvent;
 
 import java.util.Random;
 
 /**
  * a bricker specific extension of {@code GameManager}
  */
-public class BrickerGameManager extends GameManager implements BrickAnnihilator {
+public class BrickerGameManager extends GameManager {
     private static final float WALL_THICKNESS = 10;
     private static final float PADDLE_DIST_FROM_BOTTOM = 30;
     private static final float BALL_SPEED = 200 ;
@@ -41,6 +42,7 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
     private Ball ball;
     private final Vector2 windowSize;
     private WindowController windowController;
+    private UserInputListener inputListener;
     private NumericLifeCounter numericCounter;
     private GraphicLifeCounter graphicCounter;
     private danogl.util.Counter bricksRemaining;
@@ -103,6 +105,9 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
 
         //creating graphic counter
         createGraphicCounter(imageReader);
+
+        //sets input listener
+        this.inputListener = inputListener;
     }
 
 
@@ -121,12 +126,10 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
         super.update(deltaTime);
         checkForGameLost();
         checkForGameWon();
-        numericCounter.updateLives(numLives);
-        graphicCounter.updateLives(numLives);
     }
-    // checks if the game has been won meaning all bricks annihilated;
+    // checks if the game has been won meaning all bricks annihilated or w key pressed;
     private void checkForGameWon() {
-        if (bricksRemaining.value() == 0) {
+        if (bricksRemaining.value() == 0 || inputListener.isKeyPressed(KeyEvent.VK_W)) {
             String prompt =  "You win! Play again?";
             if (windowController.openYesNoDialog(prompt)) {
                 windowController.resetGame();
@@ -158,19 +161,10 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
                 Vector2 windowCenter = this.windowController.getWindowDimensions().mult(0.5f);
                 this.ball.setCenter(windowCenter);
                 this.ball.setVelocity(generateBallVelocity());
+                numericCounter.updateLives(numLives);
+                graphicCounter.updateLives(numLives);
             }
         }
-    }
-
-    /**
-     * removes the brick and updates the brick number.
-     *
-     * @param brick the brick to remove
-     */
-    @Override
-    public void annihilate(Brick brick) {
-        gameObjects().removeGameObject(brick, Layer.STATIC_OBJECTS);
-        bricksRemaining.decrement();
     }
 
     private void createBall(ImageReader imageReader,
@@ -228,13 +222,15 @@ public class BrickerGameManager extends GameManager implements BrickAnnihilator 
 
         Renderable brickImage =
                 imageReader.readImage("assets/brick.png", false);
+        CollisionStrategy basicStrategy =
+                new BasicCollisionStrategy(this.gameObjects(), this.bricksRemaining);
         for (int row = 0; row < bricksRowNum; row++) {
             for (int col = 0; col < bricksPerRow; col++) {
                 GameObject brick =
                         new Brick(new Vector2(brickWidth, BRICK_HEIGHT),
                                 brickImage, row, col,
                                 BRICK_ROW_DISTANCING, BRICK_COL_DISTANCING,
-                                new BasicCollisionStrategy(this));
+                                basicStrategy);
                 this.gameObjects().addGameObject(brick, Layer.STATIC_OBJECTS);
             }
         }

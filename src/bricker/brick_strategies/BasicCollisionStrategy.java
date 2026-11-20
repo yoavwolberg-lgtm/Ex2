@@ -2,27 +2,39 @@ package bricker.brick_strategies;
 
 import bricker.gameobjects.Brick;
 import danogl.GameObject;
+import danogl.collisions.GameObjectCollection;
+import danogl.collisions.Layer;
+import danogl.util.Counter;
 
+/**
+ * Basic collision strategy that removes the hit brick and updates the remaining brick counter.
+ */
 public class BasicCollisionStrategy implements CollisionStrategy {
-    private final BrickAnnihilator brickAnnihilator;
+    private final GameObjectCollection gameObjects;
+    private final Counter bricksRemaining;
 
     /**
-     * constructs the collision strategy.
+     * Constructs the basic collision strategy.
      *
-     * @param brickAnnihilator a remover for the bricks
+     * @param gameObjects     the collection of game objects in the game
+     * @param bricksRemaining counter tracking the remaining bricks
      */
-    public BasicCollisionStrategy(BrickAnnihilator brickAnnihilator) {
-        this.brickAnnihilator = brickAnnihilator;
+    public BasicCollisionStrategy(GameObjectCollection gameObjects,
+                                  Counter bricksRemaining) {
+        this.gameObjects = gameObjects;
+        this.bricksRemaining = bricksRemaining;
     }
 
     /**
-     * does nothing for now.
+     * Removes the brick from the game and decrements the remaining brick counter.
      *
      * @param brick the brick being hit
      * @param other the object hitting the brick
      */
     @Override
     public void onCollision(Brick brick, GameObject other) {
-        brickAnnihilator.annihilate(brick);
+        if (gameObjects.removeGameObject(brick, Layer.STATIC_OBJECTS)) {
+            bricksRemaining.decrement();
+        }
     }
 }
