@@ -2,47 +2,59 @@ package bricker.gameobjects;
 
 import danogl.GameObject;
 import danogl.gui.rendering.TextRenderable;
+import danogl.util.Counter;
 import danogl.util.Vector2;
 import java.awt.Color;
 
 /**
  * A game object responsible for displaying the numeric life count on the screen.
+ * Observes a shared {@link Counter} and updates its text and color automatically.
  */
 public class NumericLifeCounter extends GameObject {
-
     private final TextRenderable textRenderable;
+    private final Counter livesCounter;
+    private int displayedLives;
 
     /**
      * Constructs a new NumericLifeCounter.
      *
-     * @param bottomLeftCorner Position of the counter on the screen.
-     * @param dimensions    Dimensions of the counter.
-     * @param initialLives  The starting number of lives to display.
+     * @param bottomLeftCorner position of the counter on the screen
+     * @param dimensions       dimensions of the counter
+     * @param livesCounter     shared counter holding the player's current lives
      */
-    public NumericLifeCounter(Vector2 bottomLeftCorner, Vector2 dimensions, int initialLives) {
+    public NumericLifeCounter(Vector2 bottomLeftCorner,
+                              Vector2 dimensions,
+                              Counter livesCounter) {
         super(bottomLeftCorner, dimensions, null);
-
-        this.textRenderable = new TextRenderable(String.valueOf(initialLives));
-
+        this.livesCounter = livesCounter;
+        this.textRenderable = new TextRenderable("");
         this.renderer().setRenderable(this.textRenderable);
-
-        updateLives(initialLives);
+        syncDisplay();
     }
 
     /**
-     * Updates the counter's text and color based on the current number of lives.
+     * Checks whether the shared lives counter changed and refreshes the display if needed.
      *
-     * @param currentLives The updated number of lives remaining.
+     * @param deltaTime time since the last frame
      */
-    public void updateLives(int currentLives) {
-        this.textRenderable.setString(String.valueOf(currentLives));
+    @Override
+    public void update(float deltaTime) {
+        super.update(deltaTime);
+        if (livesCounter.value() != displayedLives) {
+            syncDisplay();
+        }
+    }
 
-        if (currentLives >= 3) {
-            this.textRenderable.setColor(Color.green);
-        } else if (currentLives == 2) {
-            this.textRenderable.setColor(Color.yellow);
-        } else if (currentLives == 1) {
-            this.textRenderable.setColor(Color.red);
+    private void syncDisplay() {
+        displayedLives = livesCounter.value();
+        textRenderable.setString(String.valueOf(displayedLives));
+
+        if (displayedLives >= 3) {
+            textRenderable.setColor(Color.green);
+        } else if (displayedLives == 2) {
+            textRenderable.setColor(Color.yellow);
+        } else {
+            textRenderable.setColor(Color.red);
         }
     }
 }
