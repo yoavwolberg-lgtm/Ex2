@@ -19,6 +19,7 @@ public class ExtraPaddle extends BasicCollisionStrategy {
     private final UserInputListener inputListener;
     private final Vector2 windowSize;
     private final Counter extraPaddleCounter;
+    private final String projectileTag;
 
     /**
      * Constructs an extra-paddle collision strategy.
@@ -30,6 +31,7 @@ public class ExtraPaddle extends BasicCollisionStrategy {
      * @param inputListener      listener for player keyboard input
      * @param windowSize         dimensions of the game window
      * @param extraPaddleCounter shared counter tracking whether an extra paddle is active
+     * @param projectileTag      tag of the objects (balls and pucks) that count as hits
      */
     public ExtraPaddle(GameObjectCollection gameObjects,
                        Counter bricksRemaining,
@@ -37,13 +39,15 @@ public class ExtraPaddle extends BasicCollisionStrategy {
                        Vector2 paddleDimensions,
                        UserInputListener inputListener,
                        Vector2 windowSize,
-                       Counter extraPaddleCounter) {
+                       Counter extraPaddleCounter,
+                       String projectileTag) {
         super(gameObjects, bricksRemaining);
         this.paddleImage = paddleImage;
         this.paddleDimensions = paddleDimensions;
         this.inputListener = inputListener;
         this.windowSize = windowSize;
         this.extraPaddleCounter = extraPaddleCounter;
+        this.projectileTag = projectileTag;
     }
 
     /**
@@ -66,7 +70,8 @@ public class ExtraPaddle extends BasicCollisionStrategy {
                     inputListener,
                     windowSize,
                     getGameObjects(),
-                    extraPaddleCounter);
+                    extraPaddleCounter,
+                    projectileTag);
             tempPaddle.setCenter(windowSize.mult(0.5f));
             extraPaddleCounter.increment();
             getGameObjects().addGameObject(tempPaddle);

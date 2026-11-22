@@ -38,10 +38,21 @@ public class BrickerGameManager extends GameManager {
     private static final float UI_DIST_FROM_BOTTOM = 40;
     private static final int MAX_LIVES = 4;
     private static final String MAIN_PADDLE_TAG = "mainPaddle";
+    private static final String WINDOW_TITLE = "Bricker";
+    private static final float WINDOW_WIDTH = 700;
+    private static final float WINDOW_HEIGHT = 500;
+    private static final String BALL_IMAGE_PATH = "assets/ball.png";
+    private static final String BALL_SOUND_PATH = "assets/blop.wav";
+    private static final String PADDLE_IMAGE_PATH = "assets/paddle.png";
+    private static final String BRICK_IMAGE_PATH = "assets/brick.png";
+    private static final String BACKGROUND_IMAGE_PATH = "assets/DARK_BG2_small.jpeg";
+    private static final String HEART_IMAGE_PATH = "assets/heart.png";
+    private static final String PROJECTILE_TAG = "projectile";
 
     private final int bricksPerRow;
     private final int bricksRowNum;
     private final int initialLives;
+    private final Random random;
     private final Vector2 windowSize;
     private Counter livesCounter;
     private Ball ball;
@@ -63,8 +74,9 @@ public class BrickerGameManager extends GameManager {
         super(windowTitle, windowDimensions);
         this.bricksPerRow = bricksPerRow;
         this.bricksRowNum = bricksRowNum;
-        this.initialLives = initialLives;
+        this.initialLives = Math.min(initialLives, MAX_LIVES);
         this.windowSize = windowDimensions;
+        this.random = new Random();
     }
 
     /**
@@ -129,7 +141,7 @@ public class BrickerGameManager extends GameManager {
                     windowController.closeWindow();
                 }
             } else {
-                Vector2 windowCenter = this.windowController.getWindowDimensions().mult(0.5f);
+                Vector2 windowCenter = this.windowSize.mult(0.5f);
                 this.ball.setCenter(windowCenter);
                 this.ball.setVelocity(generateBallVelocity());
             }
@@ -140,11 +152,12 @@ public class BrickerGameManager extends GameManager {
                             SoundReader soundReader,
                             Vector2 windowSize) {
         Renderable ballImage =
-                imageReader.readImage("assets/ball.png", true);
-        Sound collisionSound = soundReader.readSound("assets/blop.wav");
+                imageReader.readImage(BALL_IMAGE_PATH, true);
+        Sound collisionSound = soundReader.readSound(BALL_SOUND_PATH);
         this.ball = new Ball(Vector2.ZERO,
                 new Vector2(BALL_DIAMETER, BALL_DIAMETER),
                 ballImage, collisionSound);
+        this.ball.setTag(PROJECTILE_TAG);
         this.gameObjects().addGameObject(ball);
         ball.setCenter(windowSize.mult(0.5f));
         ball.setVelocity(generateBallVelocity());
@@ -153,11 +166,10 @@ public class BrickerGameManager extends GameManager {
     private Vector2 generateBallVelocity() {
         float dirX = 1;
         float dirY = 1;
-        Random rand = new Random();
-        if (rand.nextBoolean()) {
+        if (random.nextBoolean()) {
             dirX *= -1;
         }
-        if (rand.nextBoolean()) {
+        if (random.nextBoolean()) {
             dirY *= -1;
         }
         return new Vector2(dirX, dirY).normalized().mult(BALL_SPEED);
@@ -167,7 +179,7 @@ public class BrickerGameManager extends GameManager {
                               UserInputListener inputListener,
                               Vector2 windowSize) {
         Renderable paddleImage =
-                imageReader.readImage("assets/paddle.png", true);
+                imageReader.readImage(PADDLE_IMAGE_PATH, true);
         GameObject paddle =
                 new Paddle(Vector2.ZERO,
                         new Vector2(PADDLE_WIDTH, PADDLE_HEIGHT),
@@ -192,7 +204,7 @@ public class BrickerGameManager extends GameManager {
                 Math.max(horizontalSpacePerBrick - BRICK_COL_DISTANCING, BRICK_MIN_WIDTH);
 
         Renderable brickImage =
-                imageReader.readImage("assets/brick.png", false);
+                imageReader.readImage(BRICK_IMAGE_PATH, false);
         Brick[][] bricksGrid = new Brick[bricksRowNum][bricksPerRow];
         StrategyFactory strategyFactory = new StrategyFactory(
                 this.gameObjects(),
@@ -208,7 +220,8 @@ public class BrickerGameManager extends GameManager {
                 new Vector2(PADDLE_WIDTH, PADDLE_HEIGHT),
                 new Vector2(HEART_X_DIMENSION, HEART_Y_DIMENSION),
                 MAX_LIVES,
-                MAIN_PADDLE_TAG);
+                MAIN_PADDLE_TAG,
+                PROJECTILE_TAG);
 
         for (int row = 0; row < bricksRowNum; row++) {
             for (int col = 0; col < bricksPerRow; col++) {
@@ -216,7 +229,7 @@ public class BrickerGameManager extends GameManager {
                         new Vector2(brickWidth, BRICK_HEIGHT),
                         brickImage, row, col,
                         BRICK_ROW_DISTANCING, BRICK_COL_DISTANCING,
-                        strategyFactory.getStrategy());
+                        strategyFactory.createStrategy());
                 bricksGrid[row][col] = brick;
                 this.gameObjects().addGameObject(brick, Layer.STATIC_OBJECTS);
             }
@@ -225,7 +238,7 @@ public class BrickerGameManager extends GameManager {
 
     private void setBackground(ImageReader imageReader, Vector2 windowSize) {
         Renderable backgroundImage =
-                imageReader.readImage("assets/DARK_BG2_small.jpeg", false);
+                imageReader.readImage(BACKGROUND_IMAGE_PATH, false);
         GameObject background = new GameObject(Vector2.ZERO, windowSize, backgroundImage);
         this.gameObjects().addGameObject(background, Layer.BACKGROUND);
         background.setCoordinateSpace(CoordinateSpace.CAMERA_COORDINATES);
@@ -258,7 +271,7 @@ public class BrickerGameManager extends GameManager {
     }
 
     private void createGraphicCounter(ImageReader imageReader) {
-        Renderable heartImage = imageReader.readImage("assets/heart.png", true);
+        Renderable heartImage = imageReader.readImage(HEART_IMAGE_PATH, true);
 
         GraphicLifeCounter graphicCounter = new GraphicLifeCounter(
                 new Vector2(FIRST_HEART_X_POSITION, windowSize.y() - UI_DIST_FROM_BOTTOM),
@@ -277,15 +290,15 @@ public class BrickerGameManager extends GameManager {
      * @param args optional arguments: {@code [bricksPerRow, bricksRowNum, initialLives]}
      */
     public static void main(String[] args) {
-        int bricksPerRow = 3;
-        int bricksRowNum = 4;
+        int bricksPerRow = 8;
+        int bricksRowNum = 7;
         int initialLives = 3;
         if (args.length == 3) {
             bricksPerRow = Integer.parseInt(args[0]);
             bricksRowNum = Integer.parseInt(args[1]);
             initialLives = Integer.parseInt(args[2]);
         }
-        new BrickerGameManager("title", new Vector2(700, 500),
+        new BrickerGameManager(WINDOW_TITLE, new Vector2(WINDOW_WIDTH, WINDOW_HEIGHT),
                 bricksPerRow, bricksRowNum, initialLives).run();
     }
 }

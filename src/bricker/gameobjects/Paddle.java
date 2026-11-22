@@ -8,7 +8,7 @@ import danogl.util.Vector2;
 import java.awt.event.KeyEvent;
 
 /**
- * a game object extension for a paddle object.
+ * A game object extension for a paddle object.
  */
 public class Paddle extends GameObject {
     private static final float SPEED = 300;
@@ -16,7 +16,7 @@ public class Paddle extends GameObject {
     private final Vector2 windowSize;
 
     /**
-     * constructs a player's paddle.
+     * Constructs a player's paddle.
      *
      * @param topLeftCorner top left corner location
      * @param dimensions    dimensions of the paddle
@@ -35,7 +35,7 @@ public class Paddle extends GameObject {
     }
 
     /**
-     * called every frame, allows moving the paddle.
+     * Called every frame, allows moving the paddle.
      *
      * @param deltaTime time since last frame
      */

@@ -15,7 +15,7 @@ public class GraphicLifeCounter extends GameObject {
     private static final float HEART_GAP = 5f;
 
     private final GameObjectCollection gameObjectsCollection;
-    private final Vector2 bottomLeftCorner;
+    private final Vector2 topLeftCorner;
     private final Vector2 dimensions;
     private final Renderable heartImage;
     private final Counter livesCounter;
@@ -26,23 +26,23 @@ public class GraphicLifeCounter extends GameObject {
     /**
      * Constructs a new GraphicLifeCounter.
      *
-     * @param widgetBottomLeftCorner position of the first heart on the screen
-     * @param widgetDimensions       dimensions of a single heart
-     * @param gameObjectsCollection  the engine's collection to add/remove hearts from
-     * @param widgetRenderable       the image renderable for the hearts
-     * @param livesCounter           shared counter holding the player's current lives
-     * @param maxLives               maximum number of hearts to display
+     * @param widgetTopLeftCorner   position of the first heart on the screen
+     * @param widgetDimensions      dimensions of a single heart
+     * @param gameObjectsCollection the engine's collection to add/remove hearts from
+     * @param widgetRenderable      the image renderable for the hearts
+     * @param livesCounter          shared counter holding the player's current lives
+     * @param maxLives              maximum number of hearts to display
      */
-    public GraphicLifeCounter(Vector2 widgetBottomLeftCorner,
+    public GraphicLifeCounter(Vector2 widgetTopLeftCorner,
                               Vector2 widgetDimensions,
                               GameObjectCollection gameObjectsCollection,
                               Renderable widgetRenderable,
                               Counter livesCounter,
                               int maxLives) {
-        super(widgetBottomLeftCorner, widgetDimensions, null);
+        super(widgetTopLeftCorner, widgetDimensions, null);
 
         this.gameObjectsCollection = gameObjectsCollection;
-        this.bottomLeftCorner = widgetBottomLeftCorner;
+        this.topLeftCorner = widgetTopLeftCorner;
         this.dimensions = widgetDimensions;
         this.heartImage = widgetRenderable;
         this.livesCounter = livesCounter;
@@ -67,7 +67,7 @@ public class GraphicLifeCounter extends GameObject {
     }
 
     private void syncHearts() {
-        int targetLives = Math.max(0, Math.min(livesCounter.value(), maxLives));
+        int targetLives = Math.clamp(livesCounter.value(), 0, maxLives);
 
         while (currentLivesDisplayed > targetLives) {
             currentLivesDisplayed--;
@@ -82,8 +82,8 @@ public class GraphicLifeCounter extends GameObject {
     }
 
     private void createAndAddHeart(int index) {
-        float xLoc = bottomLeftCorner.x() + index * (dimensions.x() + HEART_GAP);
-        Vector2 heartPos = new Vector2(xLoc, bottomLeftCorner.y());
+        float xLoc = topLeftCorner.x() + index * (dimensions.x() + HEART_GAP);
+        Vector2 heartPos = new Vector2(xLoc, topLeftCorner.y());
         GameObject heart = new GameObject(heartPos, dimensions, heartImage);
         hearts[index] = heart;
         gameObjectsCollection.addGameObject(heart, Layer.UI);

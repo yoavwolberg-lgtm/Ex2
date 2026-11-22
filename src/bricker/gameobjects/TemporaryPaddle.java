@@ -17,6 +17,7 @@ public class TemporaryPaddle extends Paddle {
 
     private final GameObjectCollection gameObjects;
     private final Counter extraPaddleCounter;
+    private final String collidableTag;
     private int hitsCount;
 
     /**
@@ -27,8 +28,10 @@ public class TemporaryPaddle extends Paddle {
      * @param paddleImage        sprite for the paddle
      * @param inputListener      listener for player keyboard input
      * @param windowSize         dimensions of the game window
-     * @param gameObjects        collection to remove this paddle from after {@value #MAX_HITS} hits
+     * @param gameObjects        collection to remove this paddle from after
+     *                           {@value #MAX_HITS} hits
      * @param extraPaddleCounter shared counter tracking active temporary paddles
+     * @param collidableTag      tag of the objects (balls and pucks) that count as hits
      */
     public TemporaryPaddle(Vector2 topLeftCorner,
                            Vector2 dimensions,
@@ -36,11 +39,25 @@ public class TemporaryPaddle extends Paddle {
                            UserInputListener inputListener,
                            Vector2 windowSize,
                            GameObjectCollection gameObjects,
-                           Counter extraPaddleCounter) {
+                           Counter extraPaddleCounter,
+                           String collidableTag) {
         super(topLeftCorner, dimensions, paddleImage, inputListener, windowSize);
         this.gameObjects = gameObjects;
         this.extraPaddleCounter = extraPaddleCounter;
         this.hitsCount = 0;
+        this.collidableTag = collidableTag;
+    }
+
+    /**
+     * Allows collisions only with projectiles.
+     *
+     * @param other the other game object
+     * @return {@code true} if {@code other} is a projectile
+     */
+    @Override
+    public boolean shouldCollideWith(GameObject other) {
+        return this.collidableTag.equals(other.getTag()) &&
+                super.shouldCollideWith(other);
     }
 
     /**

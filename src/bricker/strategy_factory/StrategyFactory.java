@@ -19,8 +19,9 @@ import danogl.util.Vector2;
 import java.util.Random;
 
 /**
- * Factory responsible for randomly selecting and creating brick {@link CollisionStrategy} instances
- * according to the game's probability distribution (1/2 basic, 1/8 for each of the 4 special behaviors).
+ * Factory responsible for randomly selecting and creating brick {@link CollisionStrategy}
+ * instances according to the game's probability distribution
+ * (1/2 basic, 1/8 for each of the 4 special behaviors).
  */
 public class StrategyFactory {
     private static final int TOTAL_OUTCOMES = 8;
@@ -28,6 +29,11 @@ public class StrategyFactory {
     private static final int EXTRA_PADDLE_CHOICE = 4;
     private static final int EXPLODING_BRICK_CHOICE = 5;
     private static final int EXTRA_PUCKS_CHOICE = 6;
+    private static final String PUCK_IMAGE_PATH = "assets/mockBall.png";
+    private static final String PADDLE_IMAGE_PATH = "assets/paddle.png";
+    private static final String HEART_IMAGE_PATH = "assets/heart.png";
+    private static final String BALL_SOUND_PATH = "assets/blop.wav";
+    private static final String EXPLOSION_SOUND_PATH = "assets/explosion.wav";
 
     private final GameObjectCollection gameObjects;
     private final UserInputListener inputListener;
@@ -42,6 +48,7 @@ public class StrategyFactory {
     private final Vector2 heartDimensions;
     private final int maxLives;
     private final String mainPaddleTag;
+    private final String projectileTag;
     private final Renderable puckImage;
     private final Renderable paddleImage;
     private final Renderable heartImage;
@@ -50,7 +57,8 @@ public class StrategyFactory {
     private final Random random;
 
     /**
-     * Constructs a StrategyFactory with all dependencies needed to create brick collision strategies.
+     * Constructs a StrategyFactory with all dependencies needed to create brick collision
+     * strategies.
      *
      * @param gameObjects      the game's object collection
      * @param imageReader      reader used to load strategy sprites (puck, paddle, heart)
@@ -66,6 +74,7 @@ public class StrategyFactory {
      * @param heartDimensions  dimensions of the falling heart
      * @param maxLives         maximum number of lives the player can hold
      * @param mainPaddleTag    tag identifying the original player paddle
+     * @param projectileTag    tag identifying balls and pucks
      */
     public StrategyFactory(GameObjectCollection gameObjects,
                            ImageReader imageReader,
@@ -80,7 +89,8 @@ public class StrategyFactory {
                            Vector2 paddleDimensions,
                            Vector2 heartDimensions,
                            int maxLives,
-                           String mainPaddleTag) {
+                           String mainPaddleTag,
+                           String projectileTag) {
         this.gameObjects = gameObjects;
         this.inputListener = inputListener;
         this.windowSize = windowSize;
@@ -94,11 +104,12 @@ public class StrategyFactory {
         this.heartDimensions = heartDimensions;
         this.maxLives = maxLives;
         this.mainPaddleTag = mainPaddleTag;
-        this.puckImage = imageReader.readImage("assets/mockBall.png", true);
-        this.paddleImage = imageReader.readImage("assets/paddle.png", true);
-        this.heartImage = imageReader.readImage("assets/heart.png", true);
-        this.ballCollisionSound = soundReader.readSound("assets/blop.wav");
-        this.explosionSound = soundReader.readSound("assets/explosion.wav");
+        this.projectileTag = projectileTag;
+        this.puckImage = imageReader.readImage(PUCK_IMAGE_PATH, true);
+        this.paddleImage = imageReader.readImage(PADDLE_IMAGE_PATH, true);
+        this.heartImage = imageReader.readImage(HEART_IMAGE_PATH, true);
+        this.ballCollisionSound = soundReader.readSound(BALL_SOUND_PATH);
+        this.explosionSound = soundReader.readSound(EXPLOSION_SOUND_PATH);
         this.random = new Random();
     }
 
@@ -108,14 +119,15 @@ public class StrategyFactory {
      *
      * @return a newly created {@code CollisionStrategy} instance
      */
-    public CollisionStrategy getStrategy() {
+    public CollisionStrategy createStrategy() {
         int choice = random.nextInt(TOTAL_OUTCOMES);
         if (choice < BASIC_STRATEGY_BOUND) {
             return new BasicCollisionStrategy(gameObjects, bricksRemaining);
         }
         if (choice == EXTRA_PADDLE_CHOICE) {
             return new ExtraPaddle(gameObjects, bricksRemaining, paddleImage,
-                    paddleDimensions, inputListener, windowSize, extraPaddleCounter);
+                    paddleDimensions, inputListener, windowSize, extraPaddleCounter,
+                    projectileTag);
         }
         if (choice == EXPLODING_BRICK_CHOICE) {
             return new ExplodingBrick(gameObjects, bricksRemaining,
@@ -123,7 +135,8 @@ public class StrategyFactory {
         }
         if (choice == EXTRA_PUCKS_CHOICE) {
             return new ExtraPucks(gameObjects, bricksRemaining, puckImage,
-                    ballCollisionSound, ballDiameter, ballSpeed, windowSize.y());
+                    ballCollisionSound, ballDiameter, ballSpeed, windowSize.y(),
+                    projectileTag);
         }
         return new ExtraLife(gameObjects, bricksRemaining, heartImage,
                 heartDimensions, livesCounter, maxLives, windowSize.y(), mainPaddleTag);

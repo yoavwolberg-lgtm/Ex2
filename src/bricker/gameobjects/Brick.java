@@ -44,7 +44,8 @@ public class Brick extends GameObject {
      * Called on collision; executes the brick's {@link CollisionStrategy}.
      *
      * @param other     the object hitting the brick
-     * @param collision information about the collision
+     * @param collision information about the collision,
+     *                  may be null when triggered by explosion
      */
     @Override
     public void onCollisionEnter(GameObject other, Collision collision) {

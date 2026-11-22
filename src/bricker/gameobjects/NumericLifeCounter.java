@@ -11,6 +11,9 @@ import java.awt.Color;
  * Observes a shared {@link Counter} and updates its text and color automatically.
  */
 public class NumericLifeCounter extends GameObject {
+    private static final int GREEN_MIN_LIVES = 3;
+    private static final int YELLOW_LIVES = 2;
+
     private final TextRenderable textRenderable;
     private final Counter livesCounter;
     private int displayedLives;
@@ -49,9 +52,9 @@ public class NumericLifeCounter extends GameObject {
         displayedLives = livesCounter.value();
         textRenderable.setString(String.valueOf(displayedLives));
 
-        if (displayedLives >= 3) {
+        if (displayedLives >= GREEN_MIN_LIVES) {
             textRenderable.setColor(Color.green);
-        } else if (displayedLives == 2) {
+        } else if (displayedLives == YELLOW_LIVES) {
             textRenderable.setColor(Color.yellow);
         } else {
             textRenderable.setColor(Color.red);

@@ -48,13 +48,12 @@ public class ExplodingBrick extends BasicCollisionStrategy {
 
         int row = brick.getRow();
         int col = brick.getCol();
-        bricksGrid[row][col] = null;
 
         for (int[] dir : DIRECTIONS) {
             int neighborRow = row + dir[0];
             int neighborCol = col + dir[1];
-            if (isInBounds(neighborRow, neighborCol) &&
-                    bricksGrid[neighborRow][neighborCol] != null) {
+            if (isInBounds(neighborRow, neighborCol)) {
+                // may be called on a dead brick
                 bricksGrid[neighborRow][neighborCol].onCollisionEnter(brick, null);
             }
         }
@@ -62,6 +61,6 @@ public class ExplodingBrick extends BasicCollisionStrategy {
 
     private boolean isInBounds(int row, int col) {
         return row >= 0 && row < bricksGrid.length &&
-               col >= 0 && col < bricksGrid[row].length;
+                col >= 0 && col < bricksGrid[row].length;
     }
 }

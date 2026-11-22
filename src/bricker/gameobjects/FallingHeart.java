@@ -54,11 +54,13 @@ public class FallingHeart extends GameObject {
      */
     @Override
     public boolean shouldCollideWith(GameObject other) {
-        return mainPaddleTag.equals(other.getTag());
+
+        return mainPaddleTag.equals(other.getTag()) && super.shouldCollideWith(other);
     }
 
     /**
-     * Grants one life (up to {@code maxLives}) and removes the heart on collision with the main paddle.
+     * Grants one life (up to {@code maxLives}) and removes the heart on collision with the
+     * main paddle.
      *
      * @param other     the object collided with (main paddle)
      * @param collision collision details

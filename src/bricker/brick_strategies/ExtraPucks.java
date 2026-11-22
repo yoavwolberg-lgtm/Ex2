@@ -23,6 +23,7 @@ public class ExtraPucks extends BasicCollisionStrategy {
     private final float puckDiameter;
     private final float ballSpeed;
     private final float windowHeight;
+    private final String projectileTag;
     private final Random random;
 
     /**
@@ -35,6 +36,7 @@ public class ExtraPucks extends BasicCollisionStrategy {
      * @param ballDiameter    diameter of the regular ball (pucks are 3/4 of this size)
      * @param ballSpeed       speed of the spawned pucks
      * @param windowHeight    height of the game window for out-of-bounds removal
+     * @param projectileTag   tag given to the spawned pucks
      */
     public ExtraPucks(GameObjectCollection gameObjects,
                       Counter bricksRemaining,
@@ -42,13 +44,15 @@ public class ExtraPucks extends BasicCollisionStrategy {
                       Sound collisionSound,
                       float ballDiameter,
                       float ballSpeed,
-                      float windowHeight) {
+                      float windowHeight,
+                      String projectileTag) {
         super(gameObjects, bricksRemaining);
         this.puckImage = puckImage;
         this.collisionSound = collisionSound;
         this.puckDiameter = ballDiameter * PUCK_SIZE_FACTOR;
         this.ballSpeed = ballSpeed;
         this.windowHeight = windowHeight;
+        this.projectileTag = projectileTag;
         this.random = new Random();
     }
 
@@ -69,6 +73,7 @@ public class ExtraPucks extends BasicCollisionStrategy {
                     puckImage, collisionSound, getGameObjects(), windowHeight);
             puck.setCenter(brick.getCenter());
             puck.setVelocity(generatePuckVelocity());
+            puck.setTag(projectileTag);
             getGameObjects().addGameObject(puck);
         }
     }
